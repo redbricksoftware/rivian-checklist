@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Rivian Delivery Checklist",
+    "slug": "rivian-delivery-checklist",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "riviandelivery",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1E4D3B"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.redbricksoftware.riviandelivery",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Rivian Delivery Checklist uses the camera so you can optionally take local inspection photos for checklist steps.",
+        "NSPhotoLibraryUsageDescription": "Rivian Delivery Checklist accesses your photo library so you can optionally attach inspection photos to checklist steps."
+      }
+    },
+    "android": {
+      "package": "com.redbricksoftware.riviandelivery",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1E4D3B"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow Rivian Delivery Checklist to take local inspection photos for checklist steps.",
+          "photosPermission": "Allow Rivian Delivery Checklist to attach local inspection photos from your library."
+        }
+      ],
+      "expo-asset"
+    ]
+  }
+}
