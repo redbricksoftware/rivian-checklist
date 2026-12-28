@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   Modal,
   Platform,
@@ -16,10 +17,12 @@ import {
   Camera,
   CheckCircle2,
   Copy,
+  FileText,
   Share2,
   X
 } from 'lucide-react-native';
 import { buildIssuesSummaryText } from '../logic/checklistMetrics';
+import { exportIssuesPdfAndShare } from '../storage/issuesPdfExport';
 import type { ThemeColors } from '../theme';
 import type { DeliveryMeta, FlaggedItemEntry } from '../types';
 
@@ -41,9 +44,28 @@ export function IssuesSummaryModal({
   onClose
 }: IssuesSummaryModalProps) {
   const [copied, setCopied] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
+  const [feedback, setFeedback] = useState<{ kind: 'error' | 'info'; text: string } | null>(
+    null
+  );
   const summaryText = buildIssuesSummaryText(deliveryMeta, flaggedItems);
 
-  const handleCopyOrShare = async () => {
+  const handleExportPdf = async () => {
+    if (exportingPdf) return;
+    setFeedback(null);
+    setExportingPdf(true);
+    try {
+      const result = await exportIssuesPdfAndShare(deliveryMeta, flaggedItems);
+      if (!result.ok && result.message) {
+        setFeedback({ kind: 'error', text: result.message });
+      }
+    } finally {
+      setExportingPdf(false);
+    }
+  };
+
+  const handleCopyOrShareText = async () => {
+    setFeedback(null);
     try {
       if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(summaryText);
@@ -117,30 +139,73 @@ export function IssuesSummaryModal({
             </View>
           ) : (
             <>
-              <Pressable
-                accessibilityRole="button"
-                onPress={handleCopyOrShare}
-                style={({ pressed }) => [
-                  styles.shareBtn,
-                  {
-                    backgroundColor: colors.primary,
-                    opacity: pressed ? 0.85 : 1
-                  }
-                ]}
-              >
-                {Platform.OS === 'web' ? (
-                  <Copy size={17} color={colors.primaryText} />
-                ) : (
-                  <Share2 size={17} color={colors.primaryText} />
-                )}
-                <Text style={[styles.shareBtnText, { color: colors.primaryText }]}>
-                  {copied
-                    ? 'Summary Copied!'
-                    : Platform.OS === 'web'
-                      ? 'Copy Summary Text'
-                      : 'Share / Copy Summary Text'}
-                </Text>
-              </Pressable>
+              <View style={styles.exportActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={exportingPdf}
+                  onPress={handleExportPdf}
+                  style={({ pressed }) => [
+                    styles.shareBtn,
+                    {
+                      backgroundColor: colors.primary,
+                      opacity: exportingPdf ? 0.72 : pressed ? 0.85 : 1
+                    }
+                  ]}
+                >
+                  {exportingPdf ? (
+                    <ActivityIndicator size="small" color={colors.primaryText} />
+                  ) : (
+                    <FileText size={17} color={colors.primaryText} />
+                  )}
+                  <Text style={[styles.shareBtnText, { color: colors.primaryText }]}>
+                    {exportingPdf
+                      ? 'Preparing Issues PDF...'
+                      : 'Export Issues PDF & Share'}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={handleCopyOrShareText}
+                  style={({ pressed }) => [
+                    styles.secondaryBtn,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.borderStrong,
+                      opacity: pressed ? 0.8 : 1
+                    }
+                  ]}
+                >
+                  {Platform.OS === 'web' ? (
+                    <Copy size={16} color={colors.text} />
+                  ) : (
+                    <Share2 size={16} color={colors.text} />
+                  )}
+                  <Text style={[styles.secondaryBtnText, { color: colors.text }]}>
+                    {copied
+                      ? 'Summary Text Copied!'
+                      : Platform.OS === 'web'
+                        ? 'Copy Summary Text'
+                        : 'Share Text Summary'}
+                  </Text>
+                </Pressable>
+
+                {feedback ? (
+                  <Text
+                    style={[
+                      styles.feedbackText,
+                      {
+                        color:
+                          feedback.kind === 'error'
+                            ? colors.issue
+                            : colors.textSecondary
+                      }
+                    ]}
+                  >
+                    {feedback.text}
+                  </Text>
+                ) : null}
+              </View>
 
               {flaggedItems.map((entry) => (
                 <Pressable
@@ -255,6 +320,9 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 32
   },
+  exportActions: {
+    gap: 8
+  },
   shareBtn: {
     minHeight: 46,
     borderRadius: 12,
@@ -266,6 +334,24 @@ const styles = StyleSheet.create({
   shareBtnText: {
     fontSize: 14,
     fontWeight: '800'
+  },
+  secondaryBtn: {
+    minHeight: 42,
+    borderRadius: 12,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7
+  },
+  secondaryBtnText: {
+    fontSize: 13.5,
+    fontWeight: '700'
+  },
+  feedbackText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    textAlign: 'center'
   },
   emptyCard: {
     borderRadius: 16,
