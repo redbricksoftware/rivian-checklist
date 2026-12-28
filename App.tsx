@@ -2,13 +2,16 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   AppState,
+  Linking,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   useColorScheme,
   View
 } from 'react-native';
+import { ExternalLink } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DeliveryInfoModal } from './src/components/DeliveryInfoModal';
@@ -19,6 +22,7 @@ import { ProgressHeader } from './src/components/ProgressHeader';
 import { RedBrickLogo } from './src/components/RedBrickLogo';
 import { SectionCard } from './src/components/SectionCard';
 import { CHECKLIST_SECTIONS } from './src/data/checklistCatalog';
+import { CHECKLIST_CREDIT } from './src/data/credits';
 import {
   computeProgress,
   filterSections,
@@ -338,6 +342,25 @@ function ChecklistApp() {
             <Text style={[styles.footerText, { color: colors.textMuted }]}>
               Stored locally on this device • No cloud sync
             </Text>
+            <Text style={[styles.footerCredit, { color: colors.textSecondary }]}>
+              Checklist &amp; content: big thanks to {CHECKLIST_CREDIT.author}
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${CHECKLIST_CREDIT.ctaLabel} on YouTube`}
+              onPress={() => {
+                void Linking.openURL(CHECKLIST_CREDIT.videoUrl);
+              }}
+              style={({ pressed }) => [
+                styles.footerLink,
+                { opacity: pressed ? 0.72 : 1 }
+              ]}
+            >
+              <Text style={[styles.footerLinkText, { color: colors.primary }]}>
+                Watch Video Guide
+              </Text>
+              <ExternalLink size={13} color={colors.primary} />
+            </Pressable>
           </View>
         </View>
       </ScrollView>
@@ -446,5 +469,21 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 11.5,
     fontWeight: '500'
+  },
+  footerCredit: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    marginTop: 4,
+    textAlign: 'center'
+  },
+  footerLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 2
+  },
+  footerLinkText: {
+    fontSize: 12,
+    fontWeight: '700'
   }
 });

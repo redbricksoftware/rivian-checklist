@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Alert,
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -11,7 +12,14 @@ import {
   TextInput,
   View
 } from 'react-native';
-import { HardDrive, RotateCcw, ShieldCheck, X } from 'lucide-react-native';
+import {
+  ExternalLink,
+  HardDrive,
+  RotateCcw,
+  ShieldCheck,
+  X
+} from 'lucide-react-native';
+import { CHECKLIST_CREDIT } from '../data/credits';
 import type { ThemeColors } from '../theme';
 import type { DeliveryMeta, ProgressStats } from '../types';
 import { RedBrickLogo } from './RedBrickLogo';
@@ -220,6 +228,48 @@ export function DeliveryInfoModal({
             </Pressable>
           </View>
 
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, borderColor: colors.border }
+            ]}
+          >
+            <Text style={[styles.cardTitle, { color: colors.text }]}>
+              Credits &amp; Video Guide
+            </Text>
+            <Text style={[styles.resetHint, { color: colors.textSecondary }]}>
+              {CHECKLIST_CREDIT.thanksCopy}
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${CHECKLIST_CREDIT.ctaLabel} on YouTube`}
+              onPress={() => {
+                void Linking.openURL(CHECKLIST_CREDIT.videoUrl);
+              }}
+              style={({ pressed }) => [
+                styles.creditBtn,
+                {
+                  backgroundColor: colors.primarySoft,
+                  borderColor: colors.border,
+                  opacity: pressed ? 0.8 : 1
+                }
+              ]}
+            >
+              <View style={styles.creditBtnTextWrap}>
+                <Text style={[styles.creditBtnTitle, { color: colors.primary }]}>
+                  {CHECKLIST_CREDIT.ctaLabel}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.creditBtnSub, { color: colors.textMuted }]}
+                >
+                  {CHECKLIST_CREDIT.videoUrl}
+                </Text>
+              </View>
+              <ExternalLink size={17} color={colors.primary} />
+            </Pressable>
+          </View>
+
           <View style={styles.aboutBlock}>
             <RedBrickLogo colors={colors} />
             <Text style={[styles.aboutText, { color: colors.textMuted }]}>
@@ -322,6 +372,29 @@ const styles = StyleSheet.create({
   resetBtnText: {
     fontSize: 13.5,
     fontWeight: '700'
+  },
+  creditBtn: {
+    minHeight: 50,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10
+  },
+  creditBtnTextWrap: {
+    flex: 1,
+    gap: 2
+  },
+  creditBtnTitle: {
+    fontSize: 13.5,
+    fontWeight: '700'
+  },
+  creditBtnSub: {
+    fontSize: 11.5,
+    fontWeight: '500'
   },
   aboutBlock: {
     alignItems: 'center',

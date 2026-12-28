@@ -6,6 +6,7 @@ import {
   findChecklistItem
 } from '../src/data/checklistCatalog';
 import { REFERENCE_PHOTOS } from '../src/data/referencePhotos';
+import { CHECKLIST_CREDIT } from '../src/data/credits';
 
 describe('checklistCatalog', () => {
   it('contains all 19 sections in exact order', () => {
@@ -69,5 +70,10 @@ describe('checklistCatalog', () => {
       'Select an available appointment'
     );
     expect(findChecklistItem('does-not-exist')).toBeNull();
+  });
+
+  it('includes attribution credit and YouTube guide URL for Dominic Wilkerson', () => {
+    expect(CHECKLIST_CREDIT.author).toBe('Dominic Wilkerson');
+    expect(CHECKLIST_CREDIT.videoUrl).toBe('https://www.youtube.com/watch?v=uBdKOxAVSII');
   });
 });
