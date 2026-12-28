@@ -1,7 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Rect } from 'react-native-svg';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import type { ThemeColors } from '../theme';
+
+const REDBRICK_R_LOGO = require('../../assets/redbrick-r-logo.png');
 
 interface RedBrickLogoProps {
   colors: ThemeColors;
@@ -9,17 +10,31 @@ interface RedBrickLogoProps {
 }
 
 export function RedBrickLogo({ colors, compact = false }: RedBrickLogoProps) {
-  const iconSize = compact ? 22 : 30;
+  const tileSize = compact ? 28 : 34;
+  const imageSize = compact ? 20 : 25;
+
   return (
     <View style={styles.container}>
-      <Svg width={iconSize} height={iconSize * 0.78} viewBox="0 0 46 36">
-        <Rect x={12} y={2} width={22} height={14} rx={3} fill="#D4503B" />
-        <Rect x={0} y={19} width={21} height={14} rx={3} fill="#B83B2A" />
-        <Rect x={25} y={19} width={21} height={14} rx={3} fill="#E05A47" />
-        <Rect x={12} y={2} width={22} height={3.2} rx={1.6} fill="#F29E90" opacity={0.45} />
-        <Rect x={0} y={19} width={21} height={3.2} rx={1.6} fill="#F29E90" opacity={0.35} />
-        <Rect x={25} y={19} width={21} height={3.2} rx={1.6} fill="#F6B2A6" opacity={0.35} />
-      </Svg>
+      <View
+        style={[
+          styles.iconTile,
+          {
+            width: tileSize,
+            height: tileSize,
+            borderRadius: compact ? 7 : 9,
+            backgroundColor: colors.isDark ? '#FFFFFF' : 'transparent',
+            borderWidth: colors.isDark ? 0 : StyleSheet.hairlineWidth,
+            borderColor: colors.isDark ? 'transparent' : colors.border
+          }
+        ]}
+      >
+        <Image
+          source={REDBRICK_R_LOGO}
+          style={{ width: imageSize, height: imageSize }}
+          resizeMode="contain"
+          accessibilityLabel="RedBrick Software logo"
+        />
+      </View>
       <View style={styles.textWrap}>
         <Text
           style={[
@@ -49,6 +64,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8
+  },
+  iconTile: {
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   textWrap: {
     justifyContent: 'center'
