@@ -16,9 +16,17 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.redbricksoftware.riviandelivery",
+      "buildNumber": "1",
       "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Rivian Delivery Checklist uses the camera so you can optionally take local inspection photos for checklist steps.",
-        "NSPhotoLibraryUsageDescription": "Rivian Delivery Checklist accesses your photo library so you can optionally attach inspection photos to checklist steps."
+        "NSPhotoLibraryUsageDescription": "Rivian Delivery Checklist accesses your photo library so you can optionally attach inspection photos to checklist steps.",
+        "NSPhotoLibraryAddUsageDescription": "Rivian Delivery Checklist saves inspection photos or exported reports to your photo library when you choose to save them."
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": []
       }
     },
     "android": {
