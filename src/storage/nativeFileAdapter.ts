@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { sanitizeSegment, type LocalStorageAdapter } from './storageAdapter';
 
 const APP_DIR_NAME = 'rivian-delivery-checklist';

@@ -31,6 +31,7 @@ describe('app.json and eas.json configuration', () => {
     expect(expo.ios.privacyManifests.NSPrivacyCollectedDataTypes).toEqual([]);
     expect(easJson.cli.appVersionSource).toBe('remote');
     expect(easJson.build.production.autoIncrement).toBe(true);
+    expect(easJson.build.production.ios.image).toBe('latest');
     expect(easJson.submit.production.ios).toBeDefined();
   });
 });

@@ -7,12 +7,6 @@
     "icon": "./assets/icon.png",
     "scheme": "riviandelivery",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFFFFF"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.redbricksoftware.riviandelivery",
@@ -34,7 +28,7 @@
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#0F1916"
       },
       "permissions": [
         "android.permission.CAMERA",
@@ -54,7 +48,15 @@
           "photosPermission": "Allow Rivian Delivery Checklist to attach local inspection photos from your library."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0E1412"
+        }
+      ]
     ],
     "extra": {
       "eas": {

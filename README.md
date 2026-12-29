@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/redbrick-r-logo.png" alt="RedBrick Software" width="76" />
+  <img src="assets/icon.png" alt="Rivian Delivery Checklist by RedBrick Software" width="84" />
 </p>
 
 # Rivian Delivery Checklist
@@ -67,7 +67,7 @@ See [`assets/reference-photos/README.md`](assets/reference-photos/README.md) for
 
 ## Regenerating App Icons
 
-App icons (`assets/icon.png`, `assets/adaptive-icon.png`, and `assets/splash-icon.png`) are generated from `assets/redbrick-r-logo.png`:
+App icons (`assets/icon.png`, `assets/adaptive-icon.png`, and `assets/splash-icon.png`) composite the Rivian headlight bar with `assets/redbrick-r-logo.png`:
 
 ```bash
 npm run generate:assets   # macOS (uses Swift + CoreGraphics)
@@ -94,5 +94,5 @@ npm run submit:ios
 | --- | --- |
 | Display Name | `Rivian Delivery Checklist` |
 | Bundle ID / Package | `com.redbricksoftware.riviandelivery` |
-| Stack | Expo SDK 52, React Native 0.76, TypeScript 5.7 |
+| Stack | Expo SDK 58, React Native 0.88, React 19, TypeScript 6 |
 | Repository | `https://github.com/redbricksoftware/rivian-checklist` |
