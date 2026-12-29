@@ -27,7 +27,8 @@
 <p align="center">
   <a href="#features">Features</a> ·
   <a href="#credits">Credits</a> ·
-  <a href="#privacy--local-storage">Privacy &amp; Local Storage</a> ·
+  <a href="#privacy--local-storage">Privacy</a> ·
+  <a href="./PRIVACY.md">Privacy Policy</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#eas-build--apple-testflight">TestFlight &amp; EAS</a> ·
   <a href="#license">License</a>
@@ -53,6 +54,8 @@ A big thanks to **Dominic Wilkerson** for the Rivian R2 delivery checklist and c
 - Watch the video guide: [https://www.youtube.com/watch?v=uBdKOxAVSII](https://www.youtube.com/watch?v=uBdKOxAVSII)
 
 ## Privacy & Local Storage
+
+See the full [Privacy Policy](./PRIVACY.md) for App Store details.
 
 - **On iOS & Android:** State is saved via atomic write-and-move JSON (`FileSystem.documentDirectory/rivian-delivery-checklist/checklist-state.json`) with corrupt-file backup recovery. Inspection photos are copied into `photos/<item-id>/<photo-id>.jpg` inside private app storage.
 - **Android Cloud Backup Disabled:** `expo.android.allowBackup` is set to `false` in `app.json`.
