@@ -1,12 +1,15 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AlertTriangle,
+  ExternalLink,
   HardDrive,
   Moon,
+  Play,
   Settings2,
   Sun
 } from 'lucide-react-native';
+import { CHECKLIST_CREDIT } from '../data/credits';
 import type { ThemeColors } from '../theme';
 import type { DeliveryMeta, ProgressStats } from '../types';
 import { RedBrickLogo } from './RedBrickLogo';
@@ -33,11 +36,31 @@ export function ProgressHeader({
   const issueWidth =
     progress.total > 0 ? (progress.issues / progress.total) * 100 : 0;
 
+  const openVideoGuide = () => {
+    void Linking.openURL(CHECKLIST_CREDIT.videoUrl);
+  };
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.topRow}>
         <RedBrickLogo colors={colors} compact />
         <View style={styles.actions}>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`Watch ${CHECKLIST_CREDIT.author}'s R2 Delivery Checklist video on YouTube`}
+            onPress={openVideoGuide}
+            style={({ pressed }) => [
+              styles.iconBtn,
+              {
+                backgroundColor: colors.brandSoft,
+                borderColor: colors.issueBorder,
+                opacity: pressed ? 0.78 : 1
+              }
+            ]}
+          >
+            <Play size={16} color={colors.brand} fill={colors.brand} />
+          </Pressable>
+
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="View flagged issues summary"
@@ -54,7 +77,7 @@ export function ProgressHeader({
             ]}
           >
             <AlertTriangle
-              size={16}
+              size={15}
               color={progress.issues > 0 ? colors.issue : colors.textSecondary}
             />
             <Text
@@ -82,7 +105,7 @@ export function ProgressHeader({
               }
             ]}
           >
-            <Settings2 size={18} color={colors.textSecondary} />
+            <Settings2 size={17} color={colors.textSecondary} />
           </Pressable>
 
           <Pressable
@@ -99,9 +122,9 @@ export function ProgressHeader({
             ]}
           >
             {colors.isDark ? (
-              <Sun size={18} color={colors.accent} />
+              <Sun size={17} color={colors.accent} />
             ) : (
-              <Moon size={18} color={colors.textSecondary} />
+              <Moon size={17} color={colors.textSecondary} />
             )}
           </Pressable>
         </View>
@@ -214,6 +237,36 @@ export function ProgressHeader({
           ) : null}
         </View>
       </View>
+
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`${CHECKLIST_CREDIT.ctaLabel} on YouTube`}
+        onPress={openVideoGuide}
+        style={({ pressed }) => [
+          styles.videoBar,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.issueBorder,
+            opacity: pressed ? 0.8 : 1
+          }
+        ]}
+      >
+        <View style={[styles.videoBadge, { backgroundColor: colors.brand }]}>
+          <Play size={14} color="#FFFFFF" fill="#FFFFFF" />
+        </View>
+        <View style={styles.videoTextWrap}>
+          <Text numberOfLines={1} style={[styles.videoTitle, { color: colors.text }]}>
+            Watch R2 Video Guide on YouTube
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={[styles.videoSubtitle, { color: colors.textSecondary }]}
+          >
+            Big thanks to {CHECKLIST_CREDIT.author}
+          </Text>
+        </View>
+        <ExternalLink size={15} color={colors.brand} />
+      </Pressable>
     </View>
   );
 }
@@ -223,37 +276,38 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 6,
-    gap: 12
+    gap: 11
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    gap: 8
   },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8
+    gap: 6
   },
   iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 11,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center'
   },
   iconPill: {
-    height: 38,
-    paddingHorizontal: 11,
-    borderRadius: 12,
+    height: 36,
+    paddingHorizontal: 10,
+    borderRadius: 11,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5
+    gap: 4
   },
   iconPillText: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '700'
   },
   titleBlock: {
@@ -347,5 +401,34 @@ const styles = StyleSheet.create({
   },
   barSegment: {
     height: '100%'
+  },
+  videoBar: {
+    minHeight: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10
+  },
+  videoBadge: {
+    width: 30,
+    height: 24,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  videoTextWrap: {
+    flex: 1,
+    gap: 1
+  },
+  videoTitle: {
+    fontSize: 13,
+    fontWeight: '800'
+  },
+  videoSubtitle: {
+    fontSize: 11.5,
+    fontWeight: '500'
   }
 });
