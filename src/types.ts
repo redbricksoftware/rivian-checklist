@@ -20,6 +20,7 @@ export interface ItemRecord {
 export interface DeliveryMeta {
   vin: string;
   deliveryDate: string;
+  deliveryAddress: string;
   vehicleConfig: string;
 }
 

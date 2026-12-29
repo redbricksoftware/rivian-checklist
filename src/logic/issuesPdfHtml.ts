@@ -57,6 +57,12 @@ export function buildIssuesPdfHtml({
       value: deliveryMeta.deliveryDate.trim()
     });
   }
+  if (deliveryMeta.deliveryAddress.trim()) {
+    metaFields.push({
+      label: 'Delivery Location',
+      value: deliveryMeta.deliveryAddress.trim()
+    });
+  }
   if (deliveryMeta.vehicleConfig.trim()) {
     metaFields.push({
       label: 'Configuration',

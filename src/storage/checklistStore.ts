@@ -50,6 +50,7 @@ export function createEmptyState(now: string = new Date().toISOString()): Persis
     deliveryMeta: {
       vin: '',
       deliveryDate: '',
+      deliveryAddress: '',
       vehicleConfig: ''
     },
     items: {},
@@ -92,6 +93,8 @@ export async function loadChecklistState(
   const deliveryMeta: DeliveryMeta = {
     vin: typeof rawMeta.vin === 'string' ? rawMeta.vin : '',
     deliveryDate: typeof rawMeta.deliveryDate === 'string' ? rawMeta.deliveryDate : '',
+    deliveryAddress:
+      typeof rawMeta.deliveryAddress === 'string' ? rawMeta.deliveryAddress : '',
     vehicleConfig: typeof rawMeta.vehicleConfig === 'string' ? rawMeta.vehicleConfig : ''
   };
 

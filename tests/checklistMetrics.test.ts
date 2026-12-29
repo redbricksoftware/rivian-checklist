@@ -120,13 +120,15 @@ describe('checklistMetrics', () => {
       {
         vin: '7PDSGABL1RN000123',
         deliveryDate: '2026-12-28',
-        vehicleConfig: 'R2 Dual Motor • Forest Green'
+        deliveryAddress: '100 N Rivian Motorway, Normal, IL',
+        vehicleConfig: 'R2 Performance'
       },
       flagged
     );
 
     expect(report).toContain('VIN: 7PDSGABL1RN000123');
     expect(report).toContain('Delivery Date: 2026-12-28');
+    expect(report).toContain('Delivery Location: 100 N Rivian Motorway, Normal, IL');
     expect(report).toContain('Flagged Items (2):');
     expect(report).toContain('[EXTERIOR]');
     expect(report).toContain('1 photo attached locally');
@@ -134,7 +136,7 @@ describe('checklistMetrics', () => {
     expect(report).toContain('[RIVIAN ACCESSORIES]');
 
     const emptyReport = buildIssuesSummaryText(
-      { vin: '', deliveryDate: '', vehicleConfig: '' },
+      { vin: '', deliveryDate: '', deliveryAddress: '', vehicleConfig: '' },
       []
     );
     expect(emptyReport).toContain('No issues flagged.');
@@ -142,36 +144,46 @@ describe('checklistMetrics', () => {
 
   it('computes Section 0 delivery setup progress', () => {
     expect(
-      computeDeliverySetupProgress({ vin: '', deliveryDate: '   ', vehicleConfig: '' })
-    ).toEqual({ filled: 0, total: 3, complete: false });
+      computeDeliverySetupProgress({
+        vin: '',
+        deliveryDate: '   ',
+        deliveryAddress: '',
+        vehicleConfig: ''
+      })
+    ).toEqual({ filled: 0, total: 4, complete: false });
 
     expect(
       computeDeliverySetupProgress({
         vin: '7PDSGABL1RN000123',
         deliveryDate: '',
+        deliveryAddress: '',
         vehicleConfig: ''
       })
-    ).toEqual({ filled: 1, total: 3, complete: false });
+    ).toEqual({ filled: 1, total: 4, complete: false });
 
     expect(
       computeDeliverySetupProgress({
         vin: '7PDSGABL1RN000123',
         deliveryDate: '2026-12-28',
-        vehicleConfig: 'R2 Dual Motor • Forest Green'
+        deliveryAddress: '100 N Rivian Motorway, Normal, IL',
+        vehicleConfig: 'R2 Performance'
       })
-    ).toEqual({ filled: 3, total: 3, complete: true });
+    ).toEqual({ filled: 4, total: 4, complete: true });
   });
 
   it('matches Section 0 search queries accurately', () => {
     const meta = {
       vin: '7PDSGABL1RN000123',
       deliveryDate: '2026-12-28',
-      vehicleConfig: 'R2 Dual Motor'
+      deliveryAddress: '100 N Rivian Motorway, Normal, IL',
+      vehicleConfig: 'R2 Performance'
     };
 
     expect(matchesDeliverySetupSearch(meta, '')).toBe(true);
     expect(matchesDeliverySetupSearch(meta, 'vin')).toBe(true);
     expect(matchesDeliverySetupSearch(meta, 'delivery date')).toBe(true);
+    expect(matchesDeliverySetupSearch(meta, 'address')).toBe(true);
+    expect(matchesDeliverySetupSearch(meta, 'normal, il')).toBe(true);
     expect(matchesDeliverySetupSearch(meta, 'section 0')).toBe(true);
     expect(matchesDeliverySetupSearch(meta, 'rn000123')).toBe(true);
     expect(matchesDeliverySetupSearch(meta, 'frunk')).toBe(false);

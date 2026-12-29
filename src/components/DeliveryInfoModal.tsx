@@ -9,7 +9,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View
 } from 'react-native';
 import {
@@ -22,6 +21,7 @@ import {
 import { CHECKLIST_CREDIT } from '../data/credits';
 import type { ThemeColors } from '../theme';
 import type { DeliveryMeta, ProgressStats } from '../types';
+import { DeliveryMetaFields } from './DeliveryMetaFields';
 import { RedBrickLogo } from './RedBrickLogo';
 
 interface DeliveryInfoModalProps {
@@ -111,67 +111,11 @@ export function DeliveryInfoModal({
               Vehicle Details (Optional)
             </Text>
 
-            <View style={styles.field}>
-              <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
-                VIN
-              </Text>
-              <TextInput
-                value={deliveryMeta.vin}
-                onChangeText={(vin) => onUpdateMeta({ vin })}
-                placeholder="e.g. 7PDSGABL1RN000123"
-                placeholderTextColor={colors.textMuted}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: colors.background,
-                    borderColor: colors.border,
-                    color: colors.text
-                  }
-                ]}
-              />
-            </View>
-
-            <View style={styles.field}>
-              <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
-                Delivery Date
-              </Text>
-              <TextInput
-                value={deliveryMeta.deliveryDate}
-                onChangeText={(deliveryDate) => onUpdateMeta({ deliveryDate })}
-                placeholder="e.g. 2026-12-28"
-                placeholderTextColor={colors.textMuted}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: colors.background,
-                    borderColor: colors.border,
-                    color: colors.text
-                  }
-                ]}
-              />
-            </View>
-
-            <View style={styles.field}>
-              <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
-                Configuration / Trim
-              </Text>
-              <TextInput
-                value={deliveryMeta.vehicleConfig}
-                onChangeText={(vehicleConfig) => onUpdateMeta({ vehicleConfig })}
-                placeholder="e.g. R2 Dual Motor • Forest Green • 20-in Wheels"
-                placeholderTextColor={colors.textMuted}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: colors.background,
-                    borderColor: colors.border,
-                    color: colors.text
-                  }
-                ]}
-              />
-            </View>
+            <DeliveryMetaFields
+              colors={colors}
+              deliveryMeta={deliveryMeta}
+              onUpdateMeta={onUpdateMeta}
+            />
           </View>
 
           <View
@@ -322,20 +266,6 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 14.5,
     fontWeight: '800'
-  },
-  field: {
-    gap: 5
-  },
-  fieldLabel: {
-    fontSize: 12.5,
-    fontWeight: '700'
-  },
-  input: {
-    minHeight: 44,
-    borderRadius: 11,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    fontSize: 14.5
   },
   privacyHeader: {
     flexDirection: 'row',

@@ -79,6 +79,7 @@ describe('checklistStore (local-only persistence)', () => {
     expect(state.deliveryMeta).toEqual({
       vin: '',
       deliveryDate: '',
+      deliveryAddress: '',
       vehicleConfig: ''
     });
   });
@@ -92,7 +93,8 @@ describe('checklistStore (local-only persistence)', () => {
     state = updateDeliveryMeta(state, {
       vin: '7PDSGABL1RN000999',
       deliveryDate: '2026-12-28',
-      vehicleConfig: 'R2 Tri-Motor'
+      deliveryAddress: '100 N Rivian Motorway, Normal, IL',
+      vehicleConfig: 'R2 Performance'
     });
 
     await saveChecklistState(mem.adapter, state);
@@ -104,7 +106,8 @@ describe('checklistStore (local-only persistence)', () => {
     expect(reloaded.items['exterior-02'].status).toBe('issue');
     expect(reloaded.items['exterior-02'].note).toBe('Tiny scuff near rear wheel arch');
     expect(reloaded.deliveryMeta.vin).toBe('7PDSGABL1RN000999');
-    expect(reloaded.deliveryMeta.vehicleConfig).toBe('R2 Tri-Motor');
+    expect(reloaded.deliveryMeta.deliveryAddress).toBe('100 N Rivian Motorway, Normal, IL');
+    expect(reloaded.deliveryMeta.vehicleConfig).toBe('R2 Performance');
 
     // Toggle back to unchecked
     const toggledBack = toggleItemChecked(reloaded, 'before-01');

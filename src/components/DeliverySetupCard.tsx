@@ -3,7 +3,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View
 } from 'react-native';
 import {
@@ -15,6 +14,7 @@ import {
 import { computeDeliverySetupProgress } from '../logic/checklistMetrics';
 import type { ThemeColors } from '../theme';
 import type { DeliveryMeta } from '../types';
+import { DeliveryMetaFields } from './DeliveryMetaFields';
 
 interface DeliverySetupCardProps {
   colors: ThemeColors;
@@ -108,73 +108,15 @@ export function DeliverySetupCard({
       {expanded ? (
         <View style={styles.body}>
           <Text style={[styles.helper, { color: colors.textSecondary }]}>
-            Enter your details before delivery day so they are ready for verification and service tickets.
+            Enter your details before delivery day so they are ready for verification, navigation, and service tickets.
           </Text>
 
-          <View style={styles.field}>
-            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
-              VIN
-            </Text>
-            <TextInput
-              value={deliveryMeta.vin}
-              onChangeText={(vin) => onUpdateMeta({ vin })}
-              onBlur={onBlurSave}
-              placeholder="e.g. 7PDSGABL1RN000123"
-              placeholderTextColor={colors.textMuted}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.background,
-                  borderColor: colors.border,
-                  color: colors.text
-                }
-              ]}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
-              Delivery Date
-            </Text>
-            <TextInput
-              value={deliveryMeta.deliveryDate}
-              onChangeText={(deliveryDate) => onUpdateMeta({ deliveryDate })}
-              onBlur={onBlurSave}
-              placeholder="e.g. 2026-12-28"
-              placeholderTextColor={colors.textMuted}
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.background,
-                  borderColor: colors.border,
-                  color: colors.text
-                }
-              ]}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
-              Configuration / Trim
-            </Text>
-            <TextInput
-              value={deliveryMeta.vehicleConfig}
-              onChangeText={(vehicleConfig) => onUpdateMeta({ vehicleConfig })}
-              onBlur={onBlurSave}
-              placeholder="e.g. R2 Dual Motor • Forest Green • 20-in Wheels"
-              placeholderTextColor={colors.textMuted}
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.background,
-                  borderColor: colors.border,
-                  color: colors.text
-                }
-              ]}
-            />
-          </View>
+          <DeliveryMetaFields
+            colors={colors}
+            deliveryMeta={deliveryMeta}
+            onUpdateMeta={onUpdateMeta}
+            onBlurSave={onBlurSave}
+          />
 
           <View style={styles.localNote}>
             <HardDrive size={12} color={colors.textMuted} />
@@ -245,20 +187,6 @@ const styles = StyleSheet.create({
   helper: {
     fontSize: 12.5,
     lineHeight: 18
-  },
-  field: {
-    gap: 5
-  },
-  fieldLabel: {
-    fontSize: 12,
-    fontWeight: '700'
-  },
-  input: {
-    minHeight: 42,
-    borderRadius: 10,
-    borderWidth: 1,
-    paddingHorizontal: 11,
-    fontSize: 14
   },
   localNote: {
     flexDirection: 'row',

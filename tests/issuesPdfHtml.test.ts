@@ -57,13 +57,16 @@ describe('issuesPdfHtml', () => {
     const date = new Date(2026, 11, 28); // Dec 28, 2026 local
     expect(
       buildIssuesPdfFilename(
-        { vin: '7PDSGABL1RN-000123', deliveryDate: '', vehicleConfig: '' },
+        { vin: '7PDSGABL1RN-000123', deliveryDate: '', deliveryAddress: '', vehicleConfig: '' },
         date
       )
     ).toBe('Rivian-R2-Issues-000123-2026-12-28.pdf');
 
     expect(
-      buildIssuesPdfFilename({ vin: '', deliveryDate: '', vehicleConfig: '' }, date)
+      buildIssuesPdfFilename(
+        { vin: '', deliveryDate: '', deliveryAddress: '', vehicleConfig: '' },
+        date
+      )
     ).toBe('Rivian-R2-Issues-2026-12-28.pdf');
   });
 
@@ -72,6 +75,7 @@ describe('issuesPdfHtml', () => {
       deliveryMeta: {
         vin: '7PDSGABL1RN000123',
         deliveryDate: '2026-12-28',
+        deliveryAddress: '100 N Rivian Motorway, Normal, IL',
         vehicleConfig: 'R2 Dual Motor <Forest>'
       },
       flaggedItems: sampleFlagged,
@@ -85,6 +89,7 @@ describe('issuesPdfHtml', () => {
     expect(html).toContain('2 Flagged Issues');
     expect(html).toContain('2 Local Photos');
     expect(html).toContain('7PDSGABL1RN000123');
+    expect(html).toContain('100 N Rivian Motorway, Normal, IL');
     expect(html).toContain('R2 Dual Motor &lt;Forest&gt;');
     expect(html).toContain('BEFORE ACCEPTING DELIVERY');
     expect(html).toContain('EXTERIOR');
@@ -97,7 +102,7 @@ describe('issuesPdfHtml', () => {
 
   it('handles an empty flagged list gracefully', () => {
     const html = buildIssuesPdfHtml({
-      deliveryMeta: { vin: '', deliveryDate: '', vehicleConfig: '' },
+      deliveryMeta: { vin: '', deliveryDate: '', deliveryAddress: '', vehicleConfig: '' },
       flaggedItems: [],
       generatedAt: 'Dec 28, 2026, 6:55 PM'
     });

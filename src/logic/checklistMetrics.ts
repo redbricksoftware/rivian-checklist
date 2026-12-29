@@ -150,6 +150,9 @@ export function buildIssuesSummaryText(
   if (deliveryMeta.deliveryDate.trim()) {
     lines.push(`Delivery Date: ${deliveryMeta.deliveryDate.trim()}`);
   }
+  if (deliveryMeta.deliveryAddress.trim()) {
+    lines.push(`Delivery Location: ${deliveryMeta.deliveryAddress.trim()}`);
+  }
   if (deliveryMeta.vehicleConfig.trim()) {
     lines.push(`Configuration: ${deliveryMeta.vehicleConfig.trim()}`);
   }
@@ -183,7 +186,7 @@ export function buildIssuesSummaryText(
 
 export interface DeliverySetupProgress {
   filled: number;
-  total: 3;
+  total: 4;
   complete: boolean;
 }
 
@@ -193,12 +196,13 @@ export function computeDeliverySetupProgress(
   const filled =
     (meta.vin.trim().length > 0 ? 1 : 0) +
     (meta.deliveryDate.trim().length > 0 ? 1 : 0) +
+    (meta.deliveryAddress.trim().length > 0 ? 1 : 0) +
     (meta.vehicleConfig.trim().length > 0 ? 1 : 0);
 
   return {
     filled,
-    total: 3,
-    complete: filled === 3
+    total: 4,
+    complete: filled === 4
   };
 }
 
@@ -207,6 +211,9 @@ const DELIVERY_SETUP_KEYWORDS = [
   'delivery setup',
   'vin',
   'delivery date',
+  'address',
+  'location',
+  'maps',
   'configuration',
   'trim',
   'settings'
@@ -226,6 +233,7 @@ export function matchesDeliverySetupSearch(
   return (
     meta.vin.toLowerCase().includes(q) ||
     meta.deliveryDate.toLowerCase().includes(q) ||
+    meta.deliveryAddress.toLowerCase().includes(q) ||
     meta.vehicleConfig.toLowerCase().includes(q)
   );
 }
