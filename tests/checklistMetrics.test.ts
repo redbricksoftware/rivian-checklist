@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { CHECKLIST_SECTIONS } from '../src/data/checklistCatalog';
 import {
   buildIssuesSummaryText,
+  computeDeliverySetupProgress,
   computeProgress,
   computeSectionProgress,
   filterSections,
-  getFlaggedItems
+  getFlaggedItems,
+  matchesDeliverySetupSearch
 } from '../src/logic/checklistMetrics';
 import type { ItemRecord } from '../src/types';
 
@@ -136,5 +138,42 @@ describe('checklistMetrics', () => {
       []
     );
     expect(emptyReport).toContain('No issues flagged.');
+  });
+
+  it('computes Section 0 delivery setup progress', () => {
+    expect(
+      computeDeliverySetupProgress({ vin: '', deliveryDate: '   ', vehicleConfig: '' })
+    ).toEqual({ filled: 0, total: 3, complete: false });
+
+    expect(
+      computeDeliverySetupProgress({
+        vin: '7PDSGABL1RN000123',
+        deliveryDate: '',
+        vehicleConfig: ''
+      })
+    ).toEqual({ filled: 1, total: 3, complete: false });
+
+    expect(
+      computeDeliverySetupProgress({
+        vin: '7PDSGABL1RN000123',
+        deliveryDate: '2026-12-28',
+        vehicleConfig: 'R2 Dual Motor • Forest Green'
+      })
+    ).toEqual({ filled: 3, total: 3, complete: true });
+  });
+
+  it('matches Section 0 search queries accurately', () => {
+    const meta = {
+      vin: '7PDSGABL1RN000123',
+      deliveryDate: '2026-12-28',
+      vehicleConfig: 'R2 Dual Motor'
+    };
+
+    expect(matchesDeliverySetupSearch(meta, '')).toBe(true);
+    expect(matchesDeliverySetupSearch(meta, 'vin')).toBe(true);
+    expect(matchesDeliverySetupSearch(meta, 'delivery date')).toBe(true);
+    expect(matchesDeliverySetupSearch(meta, 'section 0')).toBe(true);
+    expect(matchesDeliverySetupSearch(meta, 'rn000123')).toBe(true);
+    expect(matchesDeliverySetupSearch(meta, 'frunk')).toBe(false);
   });
 });

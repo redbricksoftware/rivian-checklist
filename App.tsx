@@ -15,6 +15,7 @@ import { ExternalLink } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DeliveryInfoModal } from './src/components/DeliveryInfoModal';
+import { DeliverySetupCard } from './src/components/DeliverySetupCard';
 import { FilterBar } from './src/components/FilterBar';
 import { IssuesSummaryModal } from './src/components/IssuesSummaryModal';
 import { ItemDetailModal } from './src/components/ItemDetailModal';
@@ -26,7 +27,8 @@ import { CHECKLIST_CREDIT } from './src/data/credits';
 import {
   computeProgress,
   filterSections,
-  getFlaggedItems
+  getFlaggedItems,
+  matchesDeliverySetupSearch
 } from './src/logic/checklistMetrics';
 import {
   attachPhotoToItem,
@@ -71,6 +73,7 @@ function ChecklistApp() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    setup: true,
     before: true
   });
 
@@ -156,10 +159,19 @@ function ChecklistApp() {
     [state.items]
   );
 
+  const showDeliverySetup = useMemo(
+    () => filterMode === 'all' && matchesDeliverySetupSearch(state.deliveryMeta, searchQuery),
+    [filterMode, state.deliveryMeta, searchQuery]
+  );
+
   const allExpanded = useMemo(() => {
-    if (visibleSections.length === 0) return false;
-    return visibleSections.every((section) => Boolean(expandedSections[section.id]));
-  }, [visibleSections, expandedSections]);
+    if (visibleSections.length === 0 && !showDeliverySetup) return false;
+    const setupExpanded = !showDeliverySetup || Boolean(expandedSections.setup);
+    return (
+      setupExpanded &&
+      visibleSections.every((section) => Boolean(expandedSections[section.id]))
+    );
+  }, [visibleSections, expandedSections, showDeliverySetup]);
 
   const sectionIndexMap = useMemo(() => {
     const map: Record<string, number> = {};
@@ -179,13 +191,18 @@ function ChecklistApp() {
   const handleToggleExpandAll = useCallback(() => {
     setExpandedSections((prev) => {
       const next: Record<string, boolean> = { ...prev };
-      const target = !visibleSections.every((s) => Boolean(prev[s.id]));
+      const allSectionsOpen = visibleSections.every((s) => Boolean(prev[s.id]));
+      const allOpen = (!showDeliverySetup || Boolean(prev.setup)) && allSectionsOpen;
+      const target = !allOpen;
+      if (showDeliverySetup) {
+        next.setup = target;
+      }
       for (const section of visibleSections) {
         next[section.id] = target;
       }
       return next;
     });
-  }, [visibleSections]);
+  }, [visibleSections, showDeliverySetup]);
 
   const handleToggleCheck = useCallback(
     (itemId: string) => {
@@ -253,7 +270,7 @@ function ChecklistApp() {
     setState(fresh);
     setFilterMode('all');
     setSearchQuery('');
-    setExpandedSections({ before: true });
+    setExpandedSections({ setup: true, before: true });
   }, [adapter]);
 
   const hasActiveFilter = filterMode !== 'all' || searchQuery.trim().length > 0;
@@ -306,7 +323,20 @@ function ChecklistApp() {
           />
 
           <View style={styles.sectionsList}>
-            {visibleSections.length === 0 ? (
+            {showDeliverySetup ? (
+              <DeliverySetupCard
+                colors={colors}
+                deliveryMeta={state.deliveryMeta}
+                expanded={hasActiveFilter || Boolean(expandedSections.setup)}
+                onToggleExpand={() => handleToggleExpand('setup')}
+                onUpdateMeta={handleUpdateMeta}
+                onBlurSave={() => {
+                  void flushSave();
+                }}
+              />
+            ) : null}
+
+            {visibleSections.length === 0 && !showDeliverySetup ? (
               <View
                 style={[
                   styles.emptyState,

@@ -180,3 +180,52 @@ export function buildIssuesSummaryText(
 
   return lines.join('\n');
 }
+
+export interface DeliverySetupProgress {
+  filled: number;
+  total: 3;
+  complete: boolean;
+}
+
+export function computeDeliverySetupProgress(
+  meta: DeliveryMeta
+): DeliverySetupProgress {
+  const filled =
+    (meta.vin.trim().length > 0 ? 1 : 0) +
+    (meta.deliveryDate.trim().length > 0 ? 1 : 0) +
+    (meta.vehicleConfig.trim().length > 0 ? 1 : 0);
+
+  return {
+    filled,
+    total: 3,
+    complete: filled === 3
+  };
+}
+
+const DELIVERY_SETUP_KEYWORDS = [
+  'section 0',
+  'delivery setup',
+  'vin',
+  'delivery date',
+  'configuration',
+  'trim',
+  'settings'
+];
+
+export function matchesDeliverySetupSearch(
+  meta: DeliveryMeta,
+  searchQuery: string
+): boolean {
+  const q = searchQuery.trim().toLowerCase();
+  if (q.length === 0) return true;
+
+  if (DELIVERY_SETUP_KEYWORDS.some((kw) => kw.includes(q))) {
+    return true;
+  }
+
+  return (
+    meta.vin.toLowerCase().includes(q) ||
+    meta.deliveryDate.toLowerCase().includes(q) ||
+    meta.vehicleConfig.toLowerCase().includes(q)
+  );
+}
