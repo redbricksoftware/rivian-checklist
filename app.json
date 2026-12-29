@@ -37,7 +37,8 @@
         "backgroundColor": "#FFFFFF"
       },
       "permissions": [
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -54,6 +55,12 @@
         }
       ],
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "cde5da7b-8164-4bf9-9990-028deba4b197"
+      }
+    },
+    "owner": "bryceredbricksoftwarecom"
   }
 }
