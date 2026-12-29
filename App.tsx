@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Appearance,
   AppState,
   Linking,
   Platform,
@@ -8,7 +9,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useColorScheme,
   View
 } from 'react-native';
 import { ExternalLink } from 'lucide-react-native';
@@ -23,12 +23,11 @@ import { ProgressHeader } from './src/components/ProgressHeader';
 import { RedBrickLogo } from './src/components/RedBrickLogo';
 import { SectionCard } from './src/components/SectionCard';
 import { CHECKLIST_SECTIONS } from './src/data/checklistCatalog';
-import { CHECKLIST_CREDIT } from './src/data/credits';
+import { CHECKLIST_CREDIT, REPO_URL } from './src/data/credits';
 import {
   computeProgress,
   filterSections,
-  getFlaggedItems,
-  matchesDeliverySetupSearch
+  getFlaggedItems
 } from './src/logic/checklistMetrics';
 import {
   attachPhotoToItem,
@@ -56,7 +55,6 @@ import type {
 } from './src/types';
 
 function ChecklistApp() {
-  const systemScheme = useColorScheme();
   const adapter = useMemo<LocalStorageAdapter>(
     () =>
       Platform.OS === 'web'
@@ -70,7 +68,6 @@ function ChecklistApp() {
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [loaded, setLoaded] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     setup: true,
@@ -83,10 +80,15 @@ function ChecklistApp() {
 
   stateRef.current = state;
 
-  const isDark =
-    state.themePreference === 'dark' ||
-    (state.themePreference === 'system' && systemScheme === 'dark');
+  const isDark = state.themePreference === 'dark';
   const colors = isDark ? DARK_THEME : LIGHT_THEME;
+
+  // Keep native UI (keyboards, alerts, sheets) synced with the active app theme
+  useEffect(() => {
+    if (Platform.OS !== 'web' && typeof Appearance.setColorScheme === 'function') {
+      Appearance.setColorScheme(isDark ? 'dark' : 'light');
+    }
+  }, [isDark]);
 
   const flushSave = useCallback(async () => {
     if (saveTimerRef.current) {
@@ -150,8 +152,8 @@ function ChecklistApp() {
   );
 
   const visibleSections = useMemo(
-    () => filterSections(CHECKLIST_SECTIONS, state.items, filterMode, searchQuery),
-    [state.items, filterMode, searchQuery]
+    () => filterSections(CHECKLIST_SECTIONS, state.items, filterMode, ''),
+    [state.items, filterMode]
   );
 
   const flaggedItems = useMemo(
@@ -159,19 +161,7 @@ function ChecklistApp() {
     [state.items]
   );
 
-  const showDeliverySetup = useMemo(
-    () => filterMode === 'all' && matchesDeliverySetupSearch(state.deliveryMeta, searchQuery),
-    [filterMode, state.deliveryMeta, searchQuery]
-  );
-
-  const allExpanded = useMemo(() => {
-    if (visibleSections.length === 0 && !showDeliverySetup) return false;
-    const setupExpanded = !showDeliverySetup || Boolean(expandedSections.setup);
-    return (
-      setupExpanded &&
-      visibleSections.every((section) => Boolean(expandedSections[section.id]))
-    );
-  }, [visibleSections, expandedSections, showDeliverySetup]);
+  const showDeliverySetup = filterMode === 'all';
 
   const sectionIndexMap = useMemo(() => {
     const map: Record<string, number> = {};
@@ -187,22 +177,6 @@ function ChecklistApp() {
       [sectionId]: !prev[sectionId]
     }));
   }, []);
-
-  const handleToggleExpandAll = useCallback(() => {
-    setExpandedSections((prev) => {
-      const next: Record<string, boolean> = { ...prev };
-      const allSectionsOpen = visibleSections.every((s) => Boolean(prev[s.id]));
-      const allOpen = (!showDeliverySetup || Boolean(prev.setup)) && allSectionsOpen;
-      const target = !allOpen;
-      if (showDeliverySetup) {
-        next.setup = target;
-      }
-      for (const section of visibleSections) {
-        next[section.id] = target;
-      }
-      return next;
-    });
-  }, [visibleSections, showDeliverySetup]);
 
   const handleToggleCheck = useCallback(
     (itemId: string) => {
@@ -265,15 +239,20 @@ function ChecklistApp() {
       clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
     }
-    const fresh = await resetChecklistState(adapter, stateRef.current.themePreference);
+    const preservedTheme = stateRef.current.themePreference;
+    const fresh: PersistedChecklistState = {
+      ...createEmptyState(),
+      themePreference: preservedTheme
+    };
     stateRef.current = fresh;
     setState(fresh);
     setFilterMode('all');
-    setSearchQuery('');
     setExpandedSections({ setup: true, before: true });
+    setShowDeliveryInfo(false);
+    await resetChecklistState(adapter, preservedTheme);
   }, [adapter]);
 
-  const hasActiveFilter = filterMode !== 'all' || searchQuery.trim().length > 0;
+  const hasActiveFilter = filterMode !== 'all';
 
   if (!loaded) {
     return (
@@ -313,13 +292,9 @@ function ChecklistApp() {
 
           <FilterBar
             colors={colors}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
             filterMode={filterMode}
             onFilterChange={setFilterMode}
             progress={progress}
-            allExpanded={allExpanded}
-            onToggleExpandAll={handleToggleExpandAll}
           />
 
           <View style={styles.sectionsList}>
@@ -347,7 +322,7 @@ function ChecklistApp() {
                   No matching checklist items
                 </Text>
                 <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-                  Try clearing your search or switching back to the All filter.
+                  Try switching back to the All filter.
                 </Text>
               </View>
             ) : (
@@ -368,7 +343,16 @@ function ChecklistApp() {
           </View>
 
           <View style={styles.footer}>
-            <RedBrickLogo colors={colors} compact />
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="Open Rivian Delivery Checklist on GitHub"
+              onPress={() => {
+                void Linking.openURL(REPO_URL);
+              }}
+              style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
+            >
+              <RedBrickLogo colors={colors} compact />
+            </Pressable>
             <Text style={[styles.footerText, { color: colors.textMuted }]}>
               Stored locally on this device • No cloud sync
             </Text>

@@ -54,7 +54,7 @@ export function createEmptyState(now: string = new Date().toISOString()): Persis
       vehicleConfig: ''
     },
     items: {},
-    themePreference: 'system',
+    themePreference: 'light',
     updatedAt: now
   };
 }
@@ -112,7 +112,7 @@ export async function loadChecklistState(
     version: CURRENT_VERSION,
     deliveryMeta,
     items,
-    themePreference: isValidTheme(parsed.themePreference) ? parsed.themePreference : 'system',
+    themePreference: isValidTheme(parsed.themePreference) ? parsed.themePreference : 'light',
     updatedAt:
       typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString()
   };
@@ -292,9 +292,13 @@ export async function deletePhotoFromItem(
 
 export async function resetChecklistState(
   adapter: LocalStorageAdapter,
-  preserveTheme: ThemePreference = 'system'
+  preserveTheme: ThemePreference = 'light'
 ): Promise<PersistedChecklistState> {
-  await adapter.clearAllPhotos();
+  try {
+    await adapter.clearAllPhotos();
+  } catch {
+    // Continue resetting persisted checklist state even if photo cleanup fails
+  }
   const fresh = {
     ...createEmptyState(),
     themePreference: preserveTheme

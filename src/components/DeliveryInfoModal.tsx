@@ -17,7 +17,7 @@ import {
   ShieldCheck,
   X
 } from 'lucide-react-native';
-import { CHECKLIST_CREDIT } from '../data/credits';
+import { CHECKLIST_CREDIT, REPO_URL } from '../data/credits';
 import type { ThemeColors } from '../theme';
 import type { DeliveryMeta, ProgressStats } from '../types';
 import { DeliveryMetaFields } from './DeliveryMetaFields';
@@ -45,7 +45,6 @@ export function DeliveryInfoModal({
   const handleResetPress = () => {
     const runReset = () => {
       void onResetAll();
-      onClose();
     };
 
     if (Platform.OS === 'web') {
@@ -214,7 +213,16 @@ export function DeliveryInfoModal({
           </View>
 
           <View style={styles.aboutBlock}>
-            <RedBrickLogo colors={colors} />
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="Open Rivian Delivery Checklist on GitHub"
+              onPress={() => {
+                void Linking.openURL(REPO_URL);
+              }}
+              style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
+            >
+              <RedBrickLogo colors={colors} />
+            </Pressable>
             <Text style={[styles.aboutText, { color: colors.textMuted }]}>
               Rivian Delivery Checklist • v1.0.0
             </Text>

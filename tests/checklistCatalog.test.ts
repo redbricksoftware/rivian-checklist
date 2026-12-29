@@ -6,7 +6,7 @@ import {
   findChecklistItem
 } from '../src/data/checklistCatalog';
 import { REFERENCE_PHOTOS } from '../src/data/referencePhotos';
-import { CHECKLIST_CREDIT } from '../src/data/credits';
+import { CHECKLIST_CREDIT, REPO_URL } from '../src/data/credits';
 
 describe('checklistCatalog', () => {
   it('contains all 19 sections in exact order', () => {
@@ -72,8 +72,9 @@ describe('checklistCatalog', () => {
     expect(findChecklistItem('does-not-exist')).toBeNull();
   });
 
-  it('includes attribution credit and YouTube guide URL for Dominic Wilkerson', () => {
+  it('includes attribution credit, YouTube guide URL, and GitHub repo URL', () => {
     expect(CHECKLIST_CREDIT.author).toBe('Dominic Wilkerson');
     expect(CHECKLIST_CREDIT.videoUrl).toBe('https://www.youtube.com/watch?v=uBdKOxAVSII');
+    expect(REPO_URL).toBe('https://github.com/redbricksoftware/rivian-checklist');
   });
 });

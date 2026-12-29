@@ -251,30 +251,30 @@ export function ItemDetailModal({
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
           >
-            {/* Reference Vehicle Photo Slot */}
-            <View
-              style={[
-                styles.card,
-                { backgroundColor: colors.surface, borderColor: colors.border }
-              ]}
-            >
-              <View style={styles.cardHeader}>
-                <Text style={[styles.cardTitle, { color: colors.text }]}>
-                  R2 Reference Photo
-                </Text>
-                <View
-                  style={[
-                    styles.slotBadge,
-                    { backgroundColor: colors.surfaceAlt }
-                  ]}
-                >
-                  <Text style={[styles.slotBadgeText, { color: colors.textMuted }]}>
-                    {item.id}
+            {/* Reference Vehicle Photo */}
+            {referencePhoto ? (
+              <View
+                style={[
+                  styles.card,
+                  { backgroundColor: colors.surface, borderColor: colors.border }
+                ]}
+              >
+                <View style={styles.cardHeader}>
+                  <Text style={[styles.cardTitle, { color: colors.text }]}>
+                    R2 Reference Photo
                   </Text>
+                  <View
+                    style={[
+                      styles.slotBadge,
+                      { backgroundColor: colors.surfaceAlt }
+                    ]}
+                  >
+                    <Text style={[styles.slotBadgeText, { color: colors.textMuted }]}>
+                      {item.id}
+                    </Text>
+                  </View>
                 </View>
-              </View>
 
-              {referencePhoto ? (
                 <Pressable
                   onPress={() =>
                     setViewer({
@@ -289,36 +289,8 @@ export function ItemDetailModal({
                     resizeMode="cover"
                   />
                 </Pressable>
-              ) : (
-                <View
-                  style={[
-                    styles.referencePlaceholder,
-                    {
-                      backgroundColor: colors.surfaceAlt,
-                      borderColor: colors.borderStrong
-                    }
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.placeholderIconWrap,
-                      { backgroundColor: colors.primarySoft }
-                    ]}
-                  >
-                    <Camera size={22} color={colors.primary} />
-                  </View>
-                  <Text style={[styles.placeholderTitle, { color: colors.text }]}>
-                    Vehicle Guide Photo Slot
-                  </Text>
-                  <Text style={[styles.placeholderHint, { color: colors.textSecondary }]}>
-                    {item.referenceHint}
-                  </Text>
-                  <Text style={[styles.placeholderSub, { color: colors.textMuted }]}>
-                    Drop-in file: assets/reference-photos/{item.id}.jpg
-                  </Text>
-                </View>
-              )}
-            </View>
+              </View>
+            ) : null}
 
             {/* Inspection Status Selector */}
             <View
@@ -628,37 +600,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 210,
     borderRadius: 12
-  },
-  referencePlaceholder: {
-    borderRadius: 12,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    paddingVertical: 22,
-    paddingHorizontal: 18,
-    alignItems: 'center',
-    gap: 6
-  },
-  placeholderIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 2
-  },
-  placeholderTitle: {
-    fontSize: 14,
-    fontWeight: '800'
-  },
-  placeholderHint: {
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 18
-  },
-  placeholderSub: {
-    fontSize: 11,
-    fontWeight: '600',
-    marginTop: 4
   },
   statusRow: {
     flexDirection: 'row',

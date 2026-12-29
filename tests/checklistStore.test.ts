@@ -75,6 +75,7 @@ describe('checklistStore (local-only persistence)', () => {
     const mem = createMemoryAdapter();
     const state = await loadChecklistState(mem.adapter);
     expect(state.version).toBe(1);
+    expect(state.themePreference).toBe('light');
     expect(state.items).toEqual({});
     expect(state.deliveryMeta).toEqual({
       vin: '',
@@ -165,6 +166,74 @@ describe('checklistStore (local-only persistence)', () => {
     expect(mem.photos.size).toBe(0);
     expect(reset.items).toEqual({});
     expect(reset.themePreference).toBe('dark');
+
+    const defaultReset = await resetChecklistState(mem.adapter);
+    expect(defaultReset.themePreference).toBe('light');
+  });
+
+  it('clears items, notes, delivery metadata, and photos even if clearAllPhotos fails', async () => {
+    const mem = createMemoryAdapter();
+    let state = createEmptyState();
+    state = toggleItemChecked(state, 'before-01');
+    state = setItemStatus(state, 'exterior-02', 'issue');
+    state = setItemNote(state, 'exterior-02', 'Scuff on bumper');
+    state = updateDeliveryMeta(state, {
+      vin: '7PDSGABL1RN000999',
+      deliveryDate: '2026-12-28',
+      deliveryAddress: '100 N Rivian Motorway, Normal, IL',
+      vehicleConfig: 'R2 Performance'
+    });
+    state = await attachPhotoToItem(
+      mem.adapter,
+      state,
+      'exterior-02',
+      'file:///tmp/camera-cache-3.jpg'
+    );
+
+    const reset = await resetChecklistState(mem.adapter);
+    expect(mem.photos.size).toBe(0);
+    expect(reset.items).toEqual({});
+    expect(reset.deliveryMeta).toEqual({
+      vin: '',
+      deliveryDate: '',
+      deliveryAddress: '',
+      vehicleConfig: ''
+    });
+
+    const reloaded = await loadChecklistState(mem.adapter);
+    expect(reloaded.items).toEqual({});
+    expect(reloaded.deliveryMeta).toEqual({
+      vin: '',
+      deliveryDate: '',
+      deliveryAddress: '',
+      vehicleConfig: ''
+    });
+
+    // Simulate photo directory cleanup failure on reset
+    const flakyAdapter: LocalStorageAdapter = {
+      ...mem.adapter,
+      async clearAllPhotos() {
+        throw new Error('Directory missing');
+      }
+    };
+    await saveChecklistState(flakyAdapter, state);
+    const resetAfterFailure = await resetChecklistState(flakyAdapter);
+    expect(resetAfterFailure.items).toEqual({});
+    expect(resetAfterFailure.deliveryMeta).toEqual({
+      vin: '',
+      deliveryDate: '',
+      deliveryAddress: '',
+      vehicleConfig: ''
+    });
+
+    const reloadedAfterFailure = await loadChecklistState(flakyAdapter);
+    expect(reloadedAfterFailure.items).toEqual({});
+    expect(reloadedAfterFailure.deliveryMeta).toEqual({
+      vin: '',
+      deliveryDate: '',
+      deliveryAddress: '',
+      vehicleConfig: ''
+    });
   });
 
   it('contains zero network/cloud sync calls in src/', () => {

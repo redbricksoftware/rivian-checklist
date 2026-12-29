@@ -9,6 +9,7 @@ describe('app.json and eas.json configuration', () => {
 
   it('uses the requested RedBrick Software identifier and app name', () => {
     expect(expo.name).toBe('Rivian Delivery Checklist');
+    expect(expo.ios.infoPlist.CFBundleDisplayName).toBe('Rivian\u00A0Delivery\u00A0Checklist');
     expect(expo.ios.bundleIdentifier).toBe('com.redbricksoftware.riviandelivery');
     expect(expo.android.package).toBe('com.redbricksoftware.riviandelivery');
   });

@@ -1,24 +1,17 @@
 #!/usr/bin/env node
 /**
- * Generates crisp 1024x1024 Option C (Rivian x RedBrick) Expo icons by
- * compositing Rivian's iconic horizontal LED light bar + twin stadium
- * headlights above a crimson RedBrick crest containing assets/redbrick-r-logo.png
- * rendered in pure white, using macOS CoreGraphics via Swift.
+ * Generates crisp 1024x1024 Expo icons programmatically by rendering Rivian's
+ * iconic horizontal LED light bar + twin stadium headlights above stacked
+ * "Check" / "List" display typography using macOS CoreGraphics + CoreText.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const assetsDir = join(__dirname, '..', 'assets');
-const sourceLogo = join(assetsDir, 'redbrick-r-logo.png');
-
-if (!existsSync(sourceLogo)) {
-  console.error(`Missing source logo: ${sourceLogo}`);
-  process.exit(1);
-}
 
 if (process.platform !== 'darwin') {
   console.error('scripts/generate-assets.mjs requires macOS (swift + AppKit).');
@@ -28,36 +21,20 @@ if (process.platform !== 'darwin') {
 const swiftScript = `
 import AppKit
 import CoreGraphics
+import CoreText
 import Foundation
 
 let args = CommandLine.arguments
-guard args.count == 5,
-      let scale = Double(args[3]) else {
-    fputs("Usage: script <src> <dst> <scale> <drawBackground:true|false>\\n", stderr)
+guard args.count == 4,
+      let scale = Double(args[2]) else {
+    fputs("Usage: script <dst> <scale> <drawBackground:true|false>\\n", stderr)
     exit(1)
 }
 
-let srcPath = args[1]
-let dstPath = args[2]
-let drawBackground = args[4] == "true"
+let dstPath = args[1]
+let drawBackground = args[3] == "true"
 let canvasSize = 1024
 let sizeD = Double(canvasSize)
-
-guard let srcImage = NSImage(contentsOfFile: srcPath) else {
-    fputs("Failed to load image: \\(srcPath)\\n", stderr)
-    exit(1)
-}
-
-let srcRep = srcImage.representations.first
-let srcW = Double(srcRep?.pixelsWide ?? Int(srcImage.size.width))
-let srcH = Double(srcRep?.pixelsHigh ?? Int(srcImage.size.height))
-let aspect = srcW / srcH
-
-var proposedRect = CGRect(x: 0, y: 0, width: srcImage.size.width, height: srcImage.size.height)
-guard let cgImage = srcImage.cgImage(forProposedRect: &proposedRect, context: nil, hints: nil) else {
-    fputs("Failed to obtain CGImage\\n", stderr)
-    exit(1)
-}
 
 guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
       let ctx = CGContext(
@@ -120,7 +97,7 @@ if drawBackground {
         srgbColor(34.0/255.0, 78.0/255.0, 61.0/255.0, 0.0)
     ] as CFArray
     if let radial = CGGradient(colorsSpace: colorSpace, colors: glowColors, locations: [0.0, 1.0]) {
-        let center = CGPoint(x: sizeD / 2.0, y: sizeD - (originYTop + 72.0 * unit))
+        let center = CGPoint(x: sizeD / 2.0, y: sizeD - (originYTop + 65.0 * unit))
         ctx.drawRadialGradient(
             radial,
             startCenter: center,
@@ -136,12 +113,12 @@ if drawBackground {
 
 // 2. Rivian Iconic Horizontal Light Bar + Twin Stadium Headlights
 let glowColor = srgbColor(0.84, 1.0, 0.94, 0.55)
-let barRect = designRect(18, 65, 220, 10.5)
+let barRect = designRect(18, 59, 220, 10.5)
 let barPath = roundedRectPath(barRect, radius: CGFloat(5.25 * unit))
 
-let leftLampRect = designRect(41, 39, 42, 62)
+let leftLampRect = designRect(41, 34, 42, 60)
 let leftLampPath = roundedRectPath(leftLampRect, radius: CGFloat(21.0 * unit))
-let rightLampRect = designRect(173, 39, 42, 62)
+let rightLampRect = designRect(173, 34, 42, 60)
 let rightLampPath = roundedRectPath(rightLampRect, radius: CGFloat(21.0 * unit))
 
 // 2a. Horizontal LED bar with white-mint glow
@@ -173,8 +150,8 @@ ctx.strokePath()
 ctx.restoreGState()
 
 // 2d. Inner soft diffuser capsules & bright vertical LED cores
-let leftDiffuser = roundedRectPath(designRect(54, 52, 16, 36), radius: CGFloat(8.0 * unit))
-let rightDiffuser = roundedRectPath(designRect(186, 52, 16, 36), radius: CGFloat(8.0 * unit))
+let leftDiffuser = roundedRectPath(designRect(54, 46, 16, 36), radius: CGFloat(8.0 * unit))
+let rightDiffuser = roundedRectPath(designRect(186, 46, 16, 36), radius: CGFloat(8.0 * unit))
 ctx.saveGState()
 ctx.setFillColor(srgbColor(230.0/255.0, 255.0/255.0, 245.0/255.0, 0.18))
 ctx.addPath(leftDiffuser)
@@ -182,8 +159,8 @@ ctx.fillPath()
 ctx.addPath(rightDiffuser)
 ctx.fillPath()
 
-let leftCore = roundedRectPath(designRect(58.75, 56, 6.5, 28), radius: CGFloat(3.25 * unit))
-let rightCore = roundedRectPath(designRect(190.75, 56, 6.5, 28), radius: CGFloat(3.25 * unit))
+let leftCore = roundedRectPath(designRect(58.75, 50, 6.5, 28), radius: CGFloat(3.25 * unit))
+let rightCore = roundedRectPath(designRect(190.75, 50, 6.5, 28), radius: CGFloat(3.25 * unit))
 ctx.setFillColor(srgbColor(1.0, 1.0, 1.0, 1.0))
 ctx.addPath(leftCore)
 ctx.fillPath()
@@ -191,66 +168,37 @@ ctx.addPath(rightCore)
 ctx.fillPath()
 ctx.restoreGState()
 
-// 3. RedBrick Crimson Rounded Crest
-let crestRect = designRect(84, 124, 88, 94)
-let crestRadius = CGFloat(20.0 * unit)
-let crestPath = roundedRectPath(crestRect, radius: crestRadius)
+// 3. Stacked "Check" / "List" display typography rendered via CoreText
+func drawCenteredLine(_ text: String, centerYDesign: Double, fontSizeDesign: Double) {
+    let font = NSFont.systemFont(ofSize: CGFloat(fontSizeDesign * unit), weight: .heavy)
+    let color = NSColor(srgbRed: 246.0/255.0, green: 255.0/255.0, blue: 250.0/255.0, alpha: 1.0) // #F6FFFA
+    let attrs: [NSAttributedString.Key: Any] = [
+        .font: font,
+        .foregroundColor: color,
+        .kern: CGFloat(-0.6 * unit)
+    ]
+    let attrString = NSAttributedString(string: text, attributes: attrs)
+    let line = CTLineCreateWithAttributedString(attrString)
+    let bounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+    let centerX = sizeD / 2.0
+    let centerY = sizeD - (originYTop + centerYDesign * unit)
 
-// Subtle drop shadow behind the crest
+    ctx.textMatrix = .identity
+    ctx.textPosition = CGPoint(
+        x: centerX - (bounds.origin.x + bounds.width / 2.0),
+        y: centerY - (bounds.origin.y + bounds.height / 2.0)
+    )
+    CTLineDraw(line, ctx)
+}
+
 ctx.saveGState()
 ctx.setShadow(
-    offset: CGSize(width: 0.0, height: -3.0 * unit),
-    blur: CGFloat(7.0 * unit),
-    color: srgbColor(0.0, 0.0, 0.0, 0.45)
+    offset: .zero,
+    blur: CGFloat(4.5 * unit),
+    color: srgbColor(0.84, 1.0, 0.94, 0.24)
 )
-ctx.addPath(crestPath)
-ctx.setFillColor(srgbColor(180.0/255.0, 27.0/255.0, 37.0/255.0, 1.0))
-ctx.fillPath()
-ctx.restoreGState()
-
-// Clip to crest & fill vertical crimson gradient (#C9202B -> #A2161F)
-ctx.saveGState()
-ctx.addPath(crestPath)
-ctx.clip()
-let crestColors = [
-    srgbColor(201.0/255.0, 32.0/255.0, 43.0/255.0, 1.0), // #C9202B top
-    srgbColor(162.0/255.0, 22.0/255.0, 31.0/255.0, 1.0)  // #A2161F bottom
-] as CFArray
-if let crestGradient = CGGradient(colorsSpace: colorSpace, colors: crestColors, locations: [0.0, 1.0]) {
-    ctx.drawLinearGradient(
-        crestGradient,
-        start: CGPoint(x: crestRect.midX, y: crestRect.maxY),
-        end: CGPoint(x: crestRect.midX, y: crestRect.minY),
-        options: []
-    )
-}
-ctx.restoreGState()
-
-// Subtle translucent white rim highlight around the crest
-ctx.saveGState()
-ctx.addPath(crestPath)
-ctx.setStrokeColor(srgbColor(1.0, 1.0, 1.0, 0.16))
-ctx.setLineWidth(CGFloat(1.25 * unit))
-ctx.strokePath()
-ctx.restoreGState()
-
-// 4. Authentic RedBrick "R" PNG rendered in crisp pure white inside the crest
-let targetH = 58.0 * unit
-let targetW = targetH * aspect
-let rRect = CGRect(
-    x: crestRect.midX - targetW / 2.0,
-    y: crestRect.midY - targetH / 2.0,
-    width: targetW,
-    height: targetH
-)
-
-ctx.saveGState()
-ctx.beginTransparencyLayer(in: rRect, auxiliaryInfo: nil)
-ctx.draw(cgImage, in: rRect)
-ctx.setBlendMode(.sourceAtop)
-ctx.setFillColor(srgbColor(1.0, 1.0, 1.0, 1.0))
-ctx.fill(rRect)
-ctx.endTransparencyLayer()
+drawCenteredLine("Check", centerYDesign: 142.0, fontSizeDesign: 54.0)
+drawCenteredLine("List", centerYDesign: 194.0, fontSizeDesign: 54.0)
 ctx.restoreGState()
 
 guard let outputCG = ctx.makeImage() else {
@@ -280,7 +228,7 @@ try {
 
   for (const out of outputs) {
     const dst = join(assetsDir, out.file);
-    execFileSync('swift', [scriptPath, sourceLogo, dst, out.scale, out.drawBackground], {
+    execFileSync('swift', [scriptPath, dst, out.scale, out.drawBackground], {
       stdio: 'inherit'
     });
     console.log(`Generated assets/${out.file}`);

@@ -3,33 +3,23 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View
 } from 'react-native';
-import { ChevronsDownUp, ChevronsUpDown, Search, X } from 'lucide-react-native';
 import type { ThemeColors } from '../theme';
 import type { FilterMode, ProgressStats } from '../types';
 
 interface FilterBarProps {
   colors: ThemeColors;
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
   filterMode: FilterMode;
   onFilterChange: (mode: FilterMode) => void;
   progress: ProgressStats;
-  allExpanded: boolean;
-  onToggleExpandAll: () => void;
 }
 
 export function FilterBar({
   colors,
-  searchQuery,
-  onSearchChange,
   filterMode,
   onFilterChange,
-  progress,
-  allExpanded,
-  onToggleExpandAll
+  progress
 }: FilterBarProps) {
   const pills: Array<{ mode: FilterMode; label: string; count: number }> = [
     { mode: 'all', label: 'All', count: progress.total },
@@ -41,57 +31,6 @@ export function FilterBar({
 
   return (
     <View style={styles.container}>
-      <View style={styles.searchRow}>
-        <View
-          style={[
-            styles.searchBox,
-            { backgroundColor: colors.surface, borderColor: colors.border }
-          ]}
-        >
-          <Search size={16} color={colors.textMuted} />
-          <TextInput
-            value={searchQuery}
-            onChangeText={onSearchChange}
-            placeholder="Search checklist items or notes..."
-            placeholderTextColor={colors.textMuted}
-            returnKeyType="search"
-            autoCapitalize="none"
-            autoCorrect={false}
-            style={[styles.searchInput, { color: colors.text }]}
-          />
-          {searchQuery.length > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-              onPress={() => onSearchChange('')}
-              hitSlop={8}
-            >
-              <X size={16} color={colors.textMuted} />
-            </Pressable>
-          ) : null}
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={allExpanded ? 'Collapse all sections' : 'Expand all sections'}
-          onPress={onToggleExpandAll}
-          style={({ pressed }) => [
-            styles.expandBtn,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              opacity: pressed ? 0.78 : 1
-            }
-          ]}
-        >
-          {allExpanded ? (
-            <ChevronsDownUp size={17} color={colors.textSecondary} />
-          ) : (
-            <ChevronsUpDown size={17} color={colors.textSecondary} />
-          )}
-        </Pressable>
-      </View>
-
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -156,37 +95,7 @@ export function FilterBar({
 const styles = StyleSheet.create({
   container: {
     paddingTop: 6,
-    paddingBottom: 8,
-    gap: 10
-  },
-  searchRow: {
-    paddingHorizontal: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8
-  },
-  searchBox: {
-    flex: 1,
-    height: 42,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14.5,
-    paddingVertical: 0
-  },
-  expandBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center'
+    paddingBottom: 8
   },
   pillsRow: {
     paddingHorizontal: 16,

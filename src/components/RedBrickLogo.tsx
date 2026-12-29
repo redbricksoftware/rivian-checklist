@@ -1,7 +1,7 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { ThemeColors } from '../theme';
 
-const APP_ICON_LOGO = require('../../assets/icon.png');
+const REDBRICK_R_LOGO = require('../../assets/redbrick-r-logo.png');
 
 interface RedBrickLogoProps {
   colors: ThemeColors;
@@ -9,7 +9,8 @@ interface RedBrickLogoProps {
 }
 
 export function RedBrickLogo({ colors, compact = false }: RedBrickLogoProps) {
-  const tileSize = compact ? 32 : 40;
+  const tileSize = compact ? 28 : 34;
+  const imageSize = compact ? 20 : 25;
 
   return (
     <View style={styles.container}>
@@ -19,18 +20,18 @@ export function RedBrickLogo({ colors, compact = false }: RedBrickLogoProps) {
           {
             width: tileSize,
             height: tileSize,
-            borderRadius: compact ? 8 : 10,
-            backgroundColor: '#0E1412',
-            borderWidth: colors.isDark ? 1 : StyleSheet.hairlineWidth,
-            borderColor: colors.isDark ? colors.borderStrong : colors.border
+            borderRadius: compact ? 7 : 9,
+            backgroundColor: colors.isDark ? '#FFFFFF' : 'transparent',
+            borderWidth: colors.isDark ? 0 : StyleSheet.hairlineWidth,
+            borderColor: colors.isDark ? 'transparent' : colors.border
           }
         ]}
       >
         <Image
-          source={APP_ICON_LOGO}
-          style={{ width: tileSize, height: tileSize }}
-          resizeMode="cover"
-          accessibilityLabel="Rivian Delivery Checklist by RedBrick Software logo"
+          source={REDBRICK_R_LOGO}
+          style={{ width: imageSize, height: imageSize }}
+          resizeMode="contain"
+          accessibilityLabel="RedBrick Software logo"
         />
       </View>
       <View style={styles.textWrap}>
@@ -65,8 +66,7 @@ const styles = StyleSheet.create({
   },
   iconTile: {
     alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden'
+    justifyContent: 'center'
   },
   textWrap: {
     justifyContent: 'center'

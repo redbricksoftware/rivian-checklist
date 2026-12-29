@@ -1,11 +1,11 @@
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
-  AlertTriangle,
+  Car,
   ExternalLink,
-  HardDrive,
   Moon,
   Play,
   Settings2,
+  Share,
   Sun
 } from 'lucide-react-native';
 import { CHECKLIST_CREDIT } from '../data/credits';
@@ -34,6 +34,7 @@ export function ProgressHeader({
     progress.total > 0 ? (progress.passed / progress.total) * 100 : 0;
   const issueWidth =
     progress.total > 0 ? (progress.issues / progress.total) * 100 : 0;
+  const vehicleConfig = deliveryMeta.vehicleConfig.trim();
 
   const openVideoGuide = () => {
     void Linking.openURL(CHECKLIST_CREDIT.videoUrl);
@@ -62,7 +63,7 @@ export function ProgressHeader({
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="View flagged issues summary"
+            accessibilityLabel="Export and share flagged issues"
             onPress={onOpenIssues}
             style={({ pressed }) => [
               styles.iconPill,
@@ -75,7 +76,7 @@ export function ProgressHeader({
               }
             ]}
           >
-            <AlertTriangle
+            <Share
               size={15}
               color={progress.issues > 0 ? colors.issue : colors.textSecondary}
             />
@@ -134,17 +135,37 @@ export function ProgressHeader({
           Rivian Delivery Checklist
         </Text>
         <View style={styles.badgeRow}>
-          <View
-            style={[
-              styles.localBadge,
-              { backgroundColor: colors.primarySoft, borderColor: colors.border }
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              vehicleConfig
+                ? `Vehicle configuration: ${vehicleConfig}. Tap to edit`
+                : 'Select vehicle model and configuration'
+            }
+            onPress={onOpenDeliveryInfo}
+            style={({ pressed }) => [
+              styles.vehicleBadge,
+              {
+                backgroundColor: vehicleConfig ? colors.primarySoft : colors.surface,
+                borderColor: colors.border,
+                opacity: pressed ? 0.78 : 1
+              }
             ]}
           >
-            <HardDrive size={12} color={colors.primary} />
-            <Text style={[styles.localBadgeText, { color: colors.primary }]}>
-              R2 • On-Device Only
+            <Car
+              size={12}
+              color={vehicleConfig ? colors.primary : colors.textMuted}
+            />
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.vehicleBadgeText,
+                { color: vehicleConfig ? colors.primary : colors.textSecondary }
+              ]}
+            >
+              {vehicleConfig || 'Select Model & Config'}
             </Text>
-          </View>
+          </Pressable>
           {deliveryMeta.vin.trim().length > 0 ? (
             <Pressable
               onPress={onOpenDeliveryInfo}
@@ -323,18 +344,20 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8
   },
-  localBadge: {
+  vehicleBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
-    borderWidth: 1
+    borderWidth: 1,
+    maxWidth: '100%'
   },
-  localBadgeText: {
+  vehicleBadgeText: {
     fontSize: 11.5,
-    fontWeight: '700'
+    fontWeight: '700',
+    flexShrink: 1
   },
   vinChip: {
     paddingHorizontal: 9,

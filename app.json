@@ -12,6 +12,7 @@
       "bundleIdentifier": "com.redbricksoftware.riviandelivery",
       "buildNumber": "1",
       "infoPlist": {
+        "CFBundleDisplayName": "Rivian\u00A0Delivery\u00A0Checklist",
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Rivian Delivery Checklist uses the camera so you can optionally take local inspection photos for checklist steps.",
         "NSPhotoLibraryUsageDescription": "Rivian Delivery Checklist accesses your photo library so you can optionally attach inspection photos to checklist steps.",
